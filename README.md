@@ -14,6 +14,8 @@ user stories с критериями приёмки и находит пробл
   приёмки, что уточнить у заказчика.
 - Промпты хранятся в YAML-шаблонах (`templates/`) — правка без изменения кода.
 
+Пример реального вывода `generate`: [examples/generated_password_reset.md](examples/generated_password_reset.md).
+
 ## Требования
 
 - Python 3.11+
@@ -52,7 +54,7 @@ python -m venv .venv
 src/reqcopilot/     исходный код пакета (src-layout)
 templates/          YAML-шаблоны промптов
 tests/              pytest-тесты (CLI, LLM-клиент, загрузчик шаблонов)
-examples/           пример документа требований
+examples/           пример входного документа и пример вывода generate
 ```
 
 ## Статус
