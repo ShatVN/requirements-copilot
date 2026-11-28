@@ -29,6 +29,13 @@ def test_gui_module_imports():
     assert callable(gui.main)
 
 
+def test_gui_accepts_only_docx_and_txt():
+    assert set(gui.FILE_TYPES[0][1].split()) == {"*.docx", "*.txt"}
+    for _, pattern in gui.FILE_TYPES:
+        for ext in (".dock", ".pdf", ".md"):
+            assert ext not in pattern
+
+
 def test_worker_main_schedules_result(monkeypatch):
     monkeypatch.setattr(gui, "ask", lambda prompt: f"result-of-{prompt}")
     root = FakeRoot()

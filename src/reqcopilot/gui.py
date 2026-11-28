@@ -3,15 +3,22 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, scrolledtext
 
+from reqcopilot.documents import DocumentError, read_document
 from reqcopilot.llm_client import LLMError, ask
 from reqcopilot.templates import TemplateError, load as load_template
 
 WINDOW_TITLE = "Requirements Copilot"
-PROMPT_HINT = 'Опишите фичу (2-3 предложения), например: "Пользователь восстанавливает пароль по email. Ссылка действует 30 минут."'
-REVIEW_HINT = "Выберите .md-файл с требованиями для проверки"
+REVIEW_TITLE = "Проверка корректности требований"
+GENERATE_TITLE = "Генерация постановки"
+REVIEW_BUTTON = "Выбрать файл"
 GENERATE_BUTTON = "Сгенерировать требования"
-REVIEW_BUTTON = "Проверить документ"
 SAVE_BUTTON = "Сохранить результат"
+FILE_TYPES = [
+    ("Документы Word и текст", "*.docx *.txt"),
+    ("Документы Word", "*.docx"),
+    ("Текстовые файлы", "*.txt"),
+    ("Все файлы", "*.*"),
+]
 BUSY_TEXT = "Модель думает (на CPU до 3 минут), окно можно свернуть..."
 ERROR_TITLE = "Ошибка"
 DONE_TITLE = "Готово"
@@ -24,76 +31,73 @@ class CopilotGui:
         self._worker: threading.Thread | None = None
         root.title(WINDOW_TITLE)
         root.geometry("900x650")
-        self._build_input_area()
+        self._build_review_section()
+        self._build_generate_section()
         self._build_output_area()
 
-    def _build_input_area(self) -> None:
+    def _build_review_section(self) -> None:
         frame = tk.Frame(self._root)
-        frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=(10, 5))
-
-        tk.Label(frame, text="1. Черновик требований по описанию фичи").pack(anchor="w")
-
-        self._prompt = tk.Text(frame, height=5)
-        self._prompt.pack(fill=tk.BOTH, expand=True)
-        self._prompt.insert("1.0", PROMPT_HINT)
-        self._prompt.tag_configure("hint", foreground="grey")
-        self._prompt.tag_add("hint", "1.0", "1.end")
-        self._prompt.bind("<FocusIn>", self._clear_hint_on_focus)
-
-        self._generate_button = tk.Button(
-            frame, text=GENERATE_BUTTON, command=self._on_generate
-        )
-        self._generate_button.pack(anchor="w", pady=5)
-
-        tk.Label(frame, text="2. Проверка готового документа").pack(anchor="w", pady=(10, 0))
-        self._review_hint = tk.Label(frame, text=REVIEW_HINT, fg="grey")
-        self._review_hint.pack(anchor="w")
+        frame.pack(fill=tk.X, padx=10, pady=(10, 5))
+        tk.Label(frame, text=REVIEW_TITLE, font=("TkDefaultFont", 11, "bold")).pack(anchor="w")
         self._review_button = tk.Button(
             frame, text=REVIEW_BUTTON, command=self._on_review
         )
         self._review_button.pack(anchor="w", pady=5)
 
+    def _build_generate_section(self) -> None:
+        frame = tk.Frame(self._root)
+        frame.pack(fill=tk.X, padx=10, pady=5)
+        tk.Label(frame, text=GENERATE_TITLE, font=("TkDefaultFont", 11, "bold")).pack(anchor="w")
+        self._generate_button = tk.Button(
+            frame, text=GENERATE_BUTTON, command=self._on_generate
+        )
+        self._generate_button.pack(anchor="w", pady=5)
+
     def _build_output_area(self) -> None:
         frame = tk.Frame(self._root)
         frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=(5, 10))
-
         tk.Label(frame, text="Результат").pack(anchor="w")
         self._output = scrolledtext.ScrolledText(frame)
         self._output.pack(fill=tk.BOTH, expand=True)
-
         self._save_button = tk.Button(
             frame, text=SAVE_BUTTON, command=self._on_save, state=tk.DISABLED
         )
         self._save_button.pack(anchor="e", pady=5)
 
-    def _clear_hint_on_focus(self, _event) -> None:
-        current = self._prompt.get("1.0", "end-1c")
-        if current == PROMPT_HINT:
-            self._prompt.delete("1.0", "end")
-            self._prompt.tag_remove("hint", "1.0", "1.end")
-
-    def _on_generate(self) -> None:
-        description = self._prompt.get("1.0", "end-1c").strip()
-        if not description or description == PROMPT_HINT:
-            messagebox.showwarning(WINDOW_TITLE, "Введите описание фичи")
+    def _on_review(self) -> None:
+        path = filedialog.askopenfilename(
+            title=REVIEW_TITLE,
+            filetypes=FILE_TYPES,
+        )
+        if not path:
             return
         try:
-            prompt = load_template("generate").format(description=description)
+            document = read_document(path)
+            prompt = load_template("review").format(document=document)
+        except DocumentError as exc:
+            messagebox.showerror(ERROR_TITLE, str(exc))
+            return
+        except (OSError, UnicodeDecodeError) as exc:
+            messagebox.showerror(ERROR_TITLE, f"Не удалось прочитать файл: {exc}")
+            return
         except TemplateError as exc:
             messagebox.showerror(ERROR_TITLE, str(exc))
             return
         self._run_in_background(prompt)
 
-    def _on_review(self) -> None:
+    def _on_generate(self) -> None:
         path = filedialog.askopenfilename(
-            title=REVIEW_HINT,
-            filetypes=[("Markdown", "*.md"), ("Все файлы", "*.*")],
+            title=GENERATE_TITLE,
+            filetypes=FILE_TYPES,
         )
         if not path:
             return
         try:
-            document = Path(path).read_text(encoding="utf-8")
-            prompt = load_template("review").format(document=document)
+            description = read_document(path)
+            prompt = load_template("generate").format(description=description)
+        except DocumentError as exc:
+            messagebox.showerror(ERROR_TITLE, str(exc))
+            return
         except (OSError, UnicodeDecodeError) as exc:
             messagebox.showerror(ERROR_TITLE, f"Не удалось прочитать файл: {exc}")
             return
@@ -134,8 +138,8 @@ class CopilotGui:
 
     def _set_busy(self, busy: bool) -> None:
         state = tk.DISABLED if busy else tk.NORMAL
-        self._generate_button.config(state=state)
         self._review_button.config(state=state)
+        self._generate_button.config(state=state)
         self._root.title(f"{WINDOW_TITLE} — работает..." if busy else WINDOW_TITLE)
 
     def _on_save(self) -> None:

@@ -22,6 +22,8 @@ dev = [
 
 [project.scripts]
 requirements-copilot = "reqcopilot.cli:app"
+
+[project.gui-scripts]
 requirements-copilot-gui = "reqcopilot.gui:main"
 
 [tool.setuptools.packages.find]
