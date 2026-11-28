@@ -8,7 +8,7 @@ class LLMError(RuntimeError):
     """Ollama недоступна или вернула ошибку."""
 
 
-def ask(prompt: str, model: str = MODEL, temperature: float = 0.2) -> str:
+def ask(prompt: str, model: str = MODEL, temperature: float = 0.2, post=httpx.post) -> str:
     payload = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
@@ -16,7 +16,7 @@ def ask(prompt: str, model: str = MODEL, temperature: float = 0.2) -> str:
         "stream": False,
     }
     try:
-        response = httpx.post(
+        response = post(
             f"{OLLAMA_BASE_URL}/api/chat",
             json=payload,
             timeout=180.0,
