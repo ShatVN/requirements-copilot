@@ -1,8 +1,12 @@
+import sys
 from pathlib import Path
 
 import yaml
 
-TEMPLATES_DIR = Path(__file__).resolve().parent.parent.parent / "templates"
+if getattr(sys, "frozen", False):
+    TEMPLATES_DIR = Path(getattr(sys, "_MEIPASS")) / "templates"
+else:
+    TEMPLATES_DIR = Path(__file__).resolve().parent.parent.parent / "templates"
 
 
 class TemplateError(RuntimeError):

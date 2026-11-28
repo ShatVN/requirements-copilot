@@ -17,10 +17,12 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
+    "pyinstaller>=6.0",
 ]
 
 [project.scripts]
 requirements-copilot = "reqcopilot.cli:app"
+requirements-copilot-gui = "reqcopilot.gui:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
