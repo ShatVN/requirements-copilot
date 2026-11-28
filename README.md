@@ -60,7 +60,7 @@ python -m venv .venv
 
 ```powershell
 .\.venv\Scripts\pyinstaller.exe requirements-copilot.spec --noconfirm
-dist\requirements-copilot-gui.exe
+& "dist\Requirements analyzer.exe"
 ```
 
 Первый запуск exe занимает заметно дольше обычного: однофайловая сборка

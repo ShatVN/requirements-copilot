@@ -182,8 +182,9 @@ CLI: см. раздел 7 — Ollama должна быть запущена, м�
 .\.venv\Scripts\pyinstaller.exe requirements-copilot.spec --noconfirm
 ```
 
-Готовый файл появится в `dist\requirements-copilot-gui.exe` (~15 МБ). YAML-шаблоны
-промптов упакованы внутрь exe — отдельные файлы с собой носить не нужно.
+Готовый файл появится в `dist\Requirements analyzer.exe` (~15 МБ). YAML-шаблоны
+промптов упакованы внутрь exe — отдельные файлы с собой носить не нужно. Из-за
+пробела в имени запускайте его в PowerShell так: `& "dist\Requirements analyzer.exe"`.
 
 Два нюанса:
 

@@ -21,6 +21,6 @@ exe = EXE(
     a.binaries,
     a.zipfiles,
     a.datas,
-    name="requirements-copilot-gui",
+    name="Requirements analyzer",
     console=False,
 )
