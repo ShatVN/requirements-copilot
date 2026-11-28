@@ -12,11 +12,10 @@ user stories с критериями приёмки и находит пробл
 - `review` — проверяет .md-документ требований и выдаёт отчёт:
   двусмысленности, неконкретные (не-SMART) требования, отсутствующие критерии
   приёмки, что уточнить у заказчика.
+- GUI на tkinter — те же генерация и проверка в графическом окне, без консоли.
 - Промпты хранятся в YAML-шаблонах (`templates/`) — правка без изменения кода.
 
 Полное руководство пользователя: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
-
-Пример реального вывода `generate`: [examples/generated_password_reset.md](examples/generated_password_reset.md).
 
 Пример реального вывода `generate`: [examples/generated_password_reset.md](examples/generated_password_reset.md).
 
@@ -42,7 +41,29 @@ python -m venv .venv
 .\.venv\Scripts\requirements-copilot.exe review examples\requirements_sample.md
 ```
 
-Первая генерация на CPU занимает 1–3 минуты.
+Первый запуск CLI не обязателен — есть графический интерфейс:
+
+```powershell
+.\.venv\Scripts\requirements-copilot-gui.exe
+```
+
+Окно с двумя секциями: описание фичи (generate) и выбор .md-файла (review),
+результат в поле внизу, кнопка «Сохранить результат» пишет его в файл
+(utf-8). Во время запроса кнопки блокируются, окно можно свернуть. Нужна
+запущенная Ollama — та же, что и для CLI.
+
+## Сборка exe
+
+Из исходников собирается однофайловый exe с GUI и шаблонами внутри — можно
+запускать на машине без Python (Ollama по-прежнему нужна отдельно):
+
+```powershell
+.\.venv\Scripts\pyinstaller.exe requirements-copilot.spec --noconfirm
+dist\requirements-copilot-gui.exe
+```
+
+Первый запуск exe занимает заметно дольше обычного: однофайловая сборка
+распаковывается во временную папку.
 
 ## Тесты
 
@@ -55,9 +76,9 @@ python -m venv .venv
 ## Структура проекта
 
 ```
-src/reqcopilot/     исходный код пакета (src-layout)
+src/reqcopilot/     исходный код пакета (src-layout): CLI, GUI, LLM-клиент
 templates/          YAML-шаблоны промптов
-tests/              pytest-тесты (CLI, LLM-клиент, загрузчик шаблонов)
+tests/              pytest-тесты (CLI, LLM-клиент, шаблоны, GUI)
 examples/           пример входного документа и пример вывода generate
 ```
 
