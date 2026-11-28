@@ -1,20 +1,20 @@
-import pytest
+﻿import pytest
 
-from src.templates import TemplateError, load
+from reqcopilot.templates import TemplateError, load
 
 
 def test_load_returns_generate_template():
-    # Тест 1: load("generate") возвращает строку,
-    # и в ней есть плейсхолдер {description}.
+    # РўРµСЃС‚ 1: load("generate") РІРѕР·РІСЂР°С‰Р°РµС‚ СЃС‚СЂРѕРєСѓ,
+    # Рё РІ РЅРµР№ РµСЃС‚СЊ РїР»РµР№СЃС…РѕР»РґРµСЂ {description}.
     result = load("generate")
-    assert isinstance(result, str), f"load() должен вернуть str, получено {type(result)!r}"
-    assert result, "шаблон не должен быть пустым"
-    assert "{description}" in result, "в шаблоне 'generate' нет плейсхолдера {description}"
+    assert isinstance(result, str), f"load() РґРѕР»Р¶РµРЅ РІРµСЂРЅСѓС‚СЊ str, РїРѕР»СѓС‡РµРЅРѕ {type(result)!r}"
+    assert result, "С€Р°Р±Р»РѕРЅ РЅРµ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РїСѓСЃС‚С‹Рј"
+    assert "{description}" in result, "РІ С€Р°Р±Р»РѕРЅРµ 'generate' РЅРµС‚ РїР»РµР№СЃС…РѕР»РґРµСЂР° {description}"
 
 
 def test_load_missing_template_raises():
-    # Тест 2: load("nonexistent") поднимает TemplateError.
-    # Подсказка: в pytest исключения проверяют конструкцией
+    # РўРµСЃС‚ 2: load("nonexistent") РїРѕРґРЅРёРјР°РµС‚ TemplateError.
+    # РџРѕРґСЃРєР°Р·РєР°: РІ pytest РёСЃРєР»СЋС‡РµРЅРёСЏ РїСЂРѕРІРµСЂСЏСЋС‚ РєРѕРЅСЃС‚СЂСѓРєС†РёРµР№
     # with pytest.raises(TemplateError):
     #     load("nonexistent")
     with pytest.raises(TemplateError):
@@ -22,7 +22,7 @@ def test_load_missing_template_raises():
 
 
 def test_load_invalid_yaml_raises(tmp_path):
-    # Тест 3: YAML без ключа "template" поднимает TemplateError.
+    # РўРµСЃС‚ 3: YAML Р±РµР· РєР»СЋС‡Р° "template" РїРѕРґРЅРёРјР°РµС‚ TemplateError.
     path = tmp_path / "bad.yaml"
     content = "foo: bar"
     path.write_text(content, encoding="utf-8")

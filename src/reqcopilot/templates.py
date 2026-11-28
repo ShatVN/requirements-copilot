@@ -2,7 +2,7 @@ from pathlib import Path
 
 import yaml
 
-TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
+TEMPLATES_DIR = Path(__file__).resolve().parent.parent.parent / "templates"
 
 
 class TemplateError(RuntimeError):
