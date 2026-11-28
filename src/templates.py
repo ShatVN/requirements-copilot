@@ -9,8 +9,8 @@ class TemplateError(RuntimeError):
     """Шаблон не найден или имеет неверную структуру."""
 
 
-def load(name: str) -> str:
-    path = TEMPLATES_DIR / f"{name}.yaml"
+def load(name: str, templates_dir: Path = TEMPLATES_DIR) -> str:
+    path = templates_dir / f"{name}.yaml"
     if not path.exists():
         raise TemplateError(f"Шаблон не найден: {path}")
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
