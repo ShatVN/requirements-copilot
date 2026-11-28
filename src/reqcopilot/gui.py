@@ -10,8 +10,8 @@ from reqcopilot.templates import TemplateError, load as load_template
 WINDOW_TITLE = "Requirements Copilot"
 REVIEW_TITLE = "Проверка корректности требований"
 GENERATE_TITLE = "Генерация постановки"
-REVIEW_BUTTON = "Выбрать файл"
-GENERATE_BUTTON = "Сгенерировать требования"
+REVIEW_BUTTON = "Выбрать файл требований для проверки"
+GENERATE_BUTTON = "Выбрать файл требований для постановки задачи"
 SAVE_BUTTON = "Сохранить результат"
 FILE_TYPES = [
     ("Документы Word и текст", "*.docx *.txt"),
