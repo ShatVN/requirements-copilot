@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import typer
 
 from src.llm_client import LLMError, ask
@@ -28,8 +30,21 @@ def review(
     path: str = typer.Argument(..., help="Путь к .md-файлу с требованиями."),
 ):
     """Проверяет документ требований и выдаёт отчёт о проблемах."""
-    typer.echo(f"[заглушка] review: {path}")
-    typer.echo("Здесь позже появится анализ требований.")
+    file = Path(path)
+    if not file.is_file():
+        typer.echo(f"Ошибка: файл не найден: {path}", err=True)
+        raise typer.Exit(code=1)
+    document = file.read_text(encoding="utf-8")
+    try:
+        prompt = load_template("review").format(document=document)
+        result = ask(prompt)
+    except TemplateError as exc:
+        typer.echo(f"Ошибка: {exc}", err=True)
+        raise typer.Exit(code=1)
+    except LLMError as exc:
+        typer.echo(f"Ошибка: {exc}", err=True)
+        raise typer.Exit(code=1)
+    typer.echo(result)
 
 
 if __name__ == "__main__":
