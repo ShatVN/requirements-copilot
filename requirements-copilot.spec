@@ -22,5 +22,6 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     name="Requirements analyzer",
+    icon="assets/app.ico",
     console=False,
 )

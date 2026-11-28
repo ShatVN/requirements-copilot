@@ -19,12 +19,25 @@ user stories с критериями приёмки и находит пробл
 
 Пример реального вывода `generate`: [examples/generated_password_reset.md](examples/generated_password_reset.md).
 
+**Версия:** 1.0.0 · **Лицензия:** [MIT](LICENSE)
+
 ## Требования
 
-- Python 3.11+
+- Python 3.11+ (не нужен для собранного exe и установщика)
 - [Ollama](https://ollama.com) с моделью `qwen2.5:7b`
 
 ## Установка
+
+Способ 1 — установщик для обычных пользователей (Python не нужен): скачайте
+`Requirements-analyzer-setup-1.0.0.exe` со страницы
+[Releases](https://github.com/ShatVN/requirements-copilot/releases) и запустите.
+Установщик ставит приложение в папку пользователя, создаёт ярлыки, а по
+желанию (отдельные чекбоксы) скачивает и ставит Ollama с моделью
+`qwen2.5:7b` — для этих двух галочек нужен интернет. Подробности и
+предупреждение про SmartScreen: [docs/USER_GUIDE.md](docs/USER_GUIDE.md),
+раздел 2.1.
+
+Способ 2 — из исходников (для разработки):
 
 ```powershell
 git clone <url-репозитория>
@@ -65,6 +78,16 @@ python -m venv .venv
 
 Первый запуск exe занимает заметно дольше обычного: однофайловая сборка
 распаковывается во временную папку.
+
+Сборка установщика Windows (нужен [Inno Setup 6](https://jrsoftware.org/isinfo.php)
+с ISCC.exe в `C:\Program Files (x86)\Inno Setup 6`):
+
+```powershell
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\requirements-analyzer.iss
+```
+
+Готовый установщик: `dist\Requirements-analyzer-setup-1.0.0.exe`. Перед сборкой
+установщика exe должен быть собран (он упаковывается внутрь).
 
 ## Тесты
 
