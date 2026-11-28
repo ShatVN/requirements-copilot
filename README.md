@@ -14,6 +14,10 @@ user stories с критериями приёмки и находит пробл
   приёмки, что уточнить у заказчика.
 - Промпты хранятся в YAML-шаблонах (`templates/`) — правка без изменения кода.
 
+Полное руководство пользователя: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+
+Пример реального вывода `generate`: [examples/generated_password_reset.md](examples/generated_password_reset.md).
+
 Пример реального вывода `generate`: [examples/generated_password_reset.md](examples/generated_password_reset.md).
 
 ## Требования
